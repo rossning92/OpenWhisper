@@ -15,7 +15,7 @@ import java.util.Set;
 /** Receives dictionary updates from other apps. */
 public class DictionaryUpdateReceiver extends BroadcastReceiver {
     public static final String ACTION = "com.ross.speechtotext.UPDATE_DICTIONARY";
-    private static final int MAX_LENGTH = 32000;
+    static final int MAX_LENGTH = 32000;
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -54,7 +54,7 @@ public class DictionaryUpdateReceiver extends BroadcastReceiver {
         if (isOrderedBroadcast()) setResult(code, message, null);
     }
 
-    private static String normalize(String text) {
+    static String normalize(String text) {
         Set<String> entries = new LinkedHashSet<>();
         for (String line : text.split("\\R")) {
             String entry = line.trim();

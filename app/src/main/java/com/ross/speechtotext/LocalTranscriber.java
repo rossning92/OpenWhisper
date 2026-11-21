@@ -20,7 +20,6 @@ final class LocalTranscriber implements Transcriber {
     private final OfflineModel modelInfo;
     private final File model;
     private final Listener listener;
-    private final CustomDictionary dictionary;
     private final boolean autoFinish;
     private final Context context;
     private final ByteArrayOutputStream audio = new ByteArrayOutputStream();
@@ -40,8 +39,6 @@ final class LocalTranscriber implements Transcriber {
         this.listener = listener;
         this.autoFinish = PreferenceManager.getDefaultSharedPreferences(context)
                 .getBoolean("auto_finish_speech", false);
-        this.dictionary = new CustomDictionary(PreferenceManager.getDefaultSharedPreferences(context)
-                .getString("custom_dictionary", ""), modelInfo == OfflineModel.QWEN);
     }
 
     @Override public void start() throws Exception {
@@ -182,6 +179,8 @@ final class LocalTranscriber implements Transcriber {
         byte[] bytes;
         synchronized (audio) { bytes = audio.toByteArray(); }
         if (bytes.length < 2) throw new Exception(context.getString(R.string.no_audio_recorded));
+        CustomDictionary dictionary = new CustomDictionary(DictionaryFile.load(context),
+                modelInfo == OfflineModel.QWEN);
         float[] pcm = decodePcm(bytes);
         try {
             String text;

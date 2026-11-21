@@ -1,12 +1,19 @@
 package com.ross.speechtotext;
 
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.text.InputType;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
@@ -33,6 +40,9 @@ public class SettingsActivity extends AppCompatActivity {
 
     public static class SettingsFragment extends PreferenceFragmentCompat {
         private final Handler handler = new Handler(Looper.getMainLooper());
+        private final ActivityResultLauncher<String[]> dictionaryPicker =
+                registerForActivityResult(new ActivityResultContracts.OpenDocument(),
+                        this::linkDictionary);
         private final Runnable refresh = new Runnable() {
             @Override public void run() {
                 updateOfflineModel();
@@ -64,6 +74,26 @@ public class SettingsActivity extends AppCompatActivity {
                 edit.setMinLines(1);
                 edit.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
             });
+            Preference filePref = findPreference("link_dictionary");
+            filePref.setOnPreferenceClickListener(pref -> {
+                if (DictionaryFile.selected(requireContext()) == null) {
+                    openDictionaryPicker();
+                } else {
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.pref_dictionary_file_title)
+                            .setMessage(pref.getSummary())
+                            .setPositiveButton(R.string.dictionary_file_change,
+                                    (dialog, which) -> openDictionaryPicker())
+                            .setNeutralButton(R.string.dictionary_file_unlink, (dialog, which) -> {
+                                DictionaryFile.set(requireContext(), null);
+                                updateDictionaryFile();
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                }
+                return true;
+            });
+            updateDictionaryFile();
             ListPreference modelPref = findPreference(OfflineModel.PREFERENCE);
             CharSequence[] entries = new CharSequence[OfflineModel.ALL.length];
             CharSequence[] values = new CharSequence[OfflineModel.ALL.length];
@@ -140,6 +170,44 @@ public class SettingsActivity extends AppCompatActivity {
         @Override public void onPause() {
             handler.removeCallbacks(refresh);
             super.onPause();
+        }
+
+        private void linkDictionary(Uri uri) {
+            if (uri == null) return;
+            try {
+                DictionaryFile.set(requireContext(), uri);
+                updateDictionaryFile();
+            } catch (SecurityException error) {
+                Toast.makeText(requireContext(), R.string.dictionary_link_error,
+                        Toast.LENGTH_LONG).show();
+            }
+        }
+
+        private void openDictionaryPicker() {
+            try {
+                dictionaryPicker.launch(new String[]{"*/*"});
+            } catch (ActivityNotFoundException unavailable) {
+                Toast.makeText(requireContext(), R.string.dictionary_picker_unavailable,
+                        Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        private void updateDictionaryFile() {
+            Uri uri = DictionaryFile.selected(requireContext());
+            Preference filePref = findPreference("link_dictionary");
+            filePref.setSummary(uri == null ? R.string.pref_dictionary_file_summary
+                    : R.string.pref_dictionary_file_linked);
+            if (uri == null) return;
+            ContentResolver resolver = requireContext().getContentResolver();
+            new Thread(() -> {
+                String name = DictionaryFile.displayName(resolver, uri);
+                if (name == null || name.isEmpty()) return;
+                handler.post(() -> {
+                    if (isAdded() && uri.equals(DictionaryFile.selected(requireContext()))) {
+                        filePref.setSummary(name);
+                    }
+                });
+            }, "dictionary-file-name").start();
         }
 
         private void updateOfflineModel() {

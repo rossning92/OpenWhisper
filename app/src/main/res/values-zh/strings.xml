@@ -23,4 +23,11 @@
     <string name="download_status_starting">正在下载 %1$s...</string><string name="download_status_progress">正在下载 %1$s：%2$d%%</string><string name="download_title">正在下载 %1$s</string><string name="download_ready">已就绪：%1$s</string><string name="download_clear_failed">无法清除中断的下载</string><string name="download_storage_failed">存储空间不足；请至少释放 %1$d MB</string><string name="download_http_failed">下载失败：HTTP %1$d</string><string name="download_cancelled">下载已取消</string><string name="download_unexpected_size">模型大小不正确</string><string name="download_verification_failed">模型验证失败；点按重试</string><string name="download_save_failed">无法保存模型</string><string name="download_cancelled_retry">下载已取消；点按重试</string><string name="download_failed_retry">下载失败；点按重试</string>
     <string name="model_required">请打开 Open Whisper 并先下载 %1$s</string><string name="recording_unavailable">无法使用 16 kHz 录音</string><string name="microphone_open_failed">无法打开麦克风</string><string name="microphone_start_failed">麦克风未启动</string><string name="microphone_read_failed">读取麦克风失败：%1$d</string><string name="recording_too_long">每次离线听写最长 5 分钟</string><string name="recording_cancelled">录音已取消</string><string name="no_audio_recorded">未录到音频</string>
     <string name="stop_and_send_to_termux_script">发送到 Termux 脚本 %1$d：%2$s</string>
+    <string name="dictionary_picker_unavailable">系统文件选择器不可用。</string>
+    <string name="pref_dictionary_file_title">词典文件</string>
+    <string name="pref_dictionary_file_summary">UTF-8 文本，每行一个词或短语，最多 32,000 个字符</string>
+    <string name="pref_dictionary_file_linked">已链接文件</string>
+    <string name="dictionary_file_unlink">取消链接</string>
+    <string name="dictionary_link_error">此文件提供方无法授予长期访问权限。</string>
+    <string name="dictionary_file_change">更换文件</string>
 </resources>

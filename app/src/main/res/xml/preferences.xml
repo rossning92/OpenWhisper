@@ -34,6 +34,11 @@
             android:dialogMessage="@string/pref_dictionary_message"
             android:summary="@string/pref_dictionary_summary"
             android:defaultValue="" />
+
+        <Preference
+            android:key="link_dictionary"
+            android:title="@string/pref_dictionary_file_title"
+            android:summary="@string/pref_dictionary_file_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/pref_category_output">
