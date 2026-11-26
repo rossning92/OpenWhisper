@@ -1,5 +1,7 @@
 # Open Whisper
 
+Offline speech-to-text for Android. Dictate into other apps with a floating button. Audio stays on your device.
+
 https://github.com/user-attachments/assets/49acff04-5619-49ba-93c3-5d43468ca49a
 
 On-device dictation demonstrated in a local chat.
@@ -9,7 +11,7 @@ On-device dictation demonstrated in a local chat.
   <img src="docs/screenshots/02-models.png" width="240" alt="Offline model picker">
 </p>
 
-Android floating dictation app. Transcribes on device using Parakeet or Qwen3-ASR via transcribe.cpp; audio stays on the device. Recordings are limited to 5 minutes.
+Open Whisper uses Parakeet or Qwen3-ASR via transcribe.cpp. Recordings are limited to 5 minutes.
 
 Parakeet transcription streams while recording, so long dictations need little final processing. Qwen3-ASR uses batch transcription.
 
