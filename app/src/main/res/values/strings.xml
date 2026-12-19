@@ -57,6 +57,8 @@
     <string name="self_hosted_url">Server API base URL</string>
     <string name="self_hosted_model_id">Server model ID</string>
     <string name="self_hosted_invalid">Enter a valid HTTP or HTTPS server URL and model ID in Settings.</string>
+    <string name="self_hosted_opus_required">Self-hosted transcription requires Android 10 or later.</string>
+    <string name="self_hosted_opus_failed">Opus audio encoding failed.</string>
     <string name="self_hosted_http_error">Transcription server returned HTTP %1$d</string>
     <string name="transcribing_on_server">Transcribing on server</string>
 </resources>

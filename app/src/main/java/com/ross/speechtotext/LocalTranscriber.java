@@ -30,6 +30,7 @@ final class LocalTranscriber implements Transcriber {
     private AudioRecord recorder;
     private Thread reader;
     private volatile boolean recording;
+    private volatile boolean hasAudio;
     private volatile String failure;
     private volatile boolean closed;
 
@@ -61,6 +62,7 @@ final class LocalTranscriber implements Transcriber {
         if (recorder.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
             throw new Exception(context.getString(R.string.microphone_start_failed));
         }
+        if (remote != null) remote.start(SAMPLE_RATE);
         recording = true;
         AudioRecord current = recorder;
         reader = new Thread(() -> capture(current), "OfflineAudio");
@@ -142,6 +144,11 @@ final class LocalTranscriber implements Transcriber {
 
     private void appendAudio(byte[] bytes) {
         if (bytes.length == 0) return;
+        hasAudio = true;
+        if (remote != null) {
+            remote.feed(bytes);
+            return;
+        }
         synchronized (audio) { audio.write(bytes, 0, bytes.length); }
         if (stream == null) return;
         streamBuffer.write(bytes, 0, bytes.length);
@@ -181,14 +188,14 @@ final class LocalTranscriber implements Transcriber {
     @Override public String finish() throws Exception {
         if (closed) throw new Exception(context.getString(R.string.recording_cancelled));
         if (failure != null) throw new Exception(failure);
-        byte[] bytes;
-        synchronized (audio) { bytes = audio.toByteArray(); }
-        if (bytes.length < 2) throw new Exception(context.getString(R.string.no_audio_recorded));
+        if (!hasAudio) throw new Exception(context.getString(R.string.no_audio_recorded));
         if (remote != null) {
-            String text = remote.transcribe(bytes, SAMPLE_RATE);
+            String text = remote.transcribe();
             if (closed) throw new Exception(context.getString(R.string.recording_cancelled));
             return new CustomDictionary(DictionaryFile.load(context), false).correct(text);
         }
+        byte[] bytes;
+        synchronized (audio) { bytes = audio.toByteArray(); }
         CustomDictionary dictionary = new CustomDictionary(DictionaryFile.load(context),
                 modelInfo == OfflineModel.QWEN);
         float[] pcm = decodePcm(bytes);
@@ -225,7 +232,7 @@ final class LocalTranscriber implements Transcriber {
 
     @Override public String getFinishingMessage() { return context.getString(remote == null ? R.string.transcribing_on_device : R.string.transcribing_on_server); }
     @Override public boolean canRetry() {
-        synchronized (audio) { return !closed && failure == null && audio.size() > 0; }
+        return !closed && failure == null && hasAudio && (remote == null || remote.canRetry());
     }
     @Override public void close() {
         closed = true;

@@ -34,6 +34,8 @@
     <string name="self_hosted_url">服务器 API 地址</string>
     <string name="self_hosted_model_id">服务器模型 ID</string>
     <string name="self_hosted_invalid">请在设置中填写有效的 HTTP 或 HTTPS 服务器地址和模型 ID。</string>
+    <string name="self_hosted_opus_required">自托管转写需要 Android 10 或更高版本。</string>
+    <string name="self_hosted_opus_failed">Opus 音频编码失败。</string>
     <string name="self_hosted_http_error">转写服务器返回 HTTP %1$d</string>
     <string name="transcribing_on_server">正在服务器上转写</string>
 </resources>
