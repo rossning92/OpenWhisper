@@ -39,6 +39,11 @@ final class OfflineModel {
         this.url = baseUrl + name;
     }
 
+    static boolean selfHosted(Context context) {
+        return SelfHostedTranscription.KEY.equals(PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(PREFERENCE, PARAKEET.key));
+    }
+
     static OfflineModel selected(Context context) {
         String key = PreferenceManager.getDefaultSharedPreferences(context)
                 .getString(PREFERENCE, PARAKEET.key);

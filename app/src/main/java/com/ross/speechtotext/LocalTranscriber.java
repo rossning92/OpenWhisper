@@ -17,6 +17,7 @@ final class LocalTranscriber implements Transcriber {
     private static final int MAX_BYTES = SAMPLE_RATE * 2 * 5 * 60;
     private static final int STREAM_BYTES = SAMPLE_RATE * 2;
     private static final float VAD_THRESHOLD = 0.3f;
+    private final SelfHostedTranscription remote;
     private final OfflineModel modelInfo;
     private final File model;
     private final Listener listener;
@@ -34,6 +35,7 @@ final class LocalTranscriber implements Transcriber {
 
     LocalTranscriber(Context context, Listener listener) {
         this.context = context.getApplicationContext();
+        this.remote = OfflineModel.selfHosted(context) ? new SelfHostedTranscription(context) : null;
         this.modelInfo = OfflineModel.selected(context);
         this.model = modelInfo.file(context);
         this.listener = listener;
@@ -42,8 +44,9 @@ final class LocalTranscriber implements Transcriber {
     }
 
     @Override public void start() throws Exception {
-        if (!modelInfo.ready(model)) throw new Exception(context.getString(R.string.model_required, modelInfo.label));
-        if (!OfflineEngine.supported()) throw new Exception(context.getString(R.string.offline_unsupported));
+        if (remote != null) remote.validate();
+        if (remote == null && !modelInfo.ready(model)) throw new Exception(context.getString(R.string.model_required, modelInfo.label));
+        if (remote == null && !OfflineEngine.supported()) throw new Exception(context.getString(R.string.offline_unsupported));
         int size = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT);
         if (size <= 0) throw new Exception(context.getString(R.string.recording_unavailable));
@@ -62,8 +65,10 @@ final class LocalTranscriber implements Transcriber {
         AudioRecord current = recorder;
         reader = new Thread(() -> capture(current), "OfflineAudio");
         reader.start();
-        if (modelInfo.streaming) stream = OfflineEngine.startStream(model);
-        else OfflineEngine.warmUp(model);
+        if (remote == null) {
+            if (modelInfo.streaming) stream = OfflineEngine.startStream(model);
+            else OfflineEngine.warmUp(model);
+        }
     }
 
     private void capture(AudioRecord current) {
@@ -179,6 +184,11 @@ final class LocalTranscriber implements Transcriber {
         byte[] bytes;
         synchronized (audio) { bytes = audio.toByteArray(); }
         if (bytes.length < 2) throw new Exception(context.getString(R.string.no_audio_recorded));
+        if (remote != null) {
+            String text = remote.transcribe(bytes, SAMPLE_RATE);
+            if (closed) throw new Exception(context.getString(R.string.recording_cancelled));
+            return new CustomDictionary(DictionaryFile.load(context), false).correct(text);
+        }
         CustomDictionary dictionary = new CustomDictionary(DictionaryFile.load(context),
                 modelInfo == OfflineModel.QWEN);
         float[] pcm = decodePcm(bytes);
@@ -213,12 +223,13 @@ final class LocalTranscriber implements Transcriber {
         }
     }
 
-    @Override public String getFinishingMessage() { return context.getString(R.string.transcribing_on_device); }
+    @Override public String getFinishingMessage() { return context.getString(remote == null ? R.string.transcribing_on_device : R.string.transcribing_on_server); }
     @Override public boolean canRetry() {
         synchronized (audio) { return !closed && failure == null && audio.size() > 0; }
     }
     @Override public void close() {
         closed = true;
+        if (remote != null) remote.close();
         stop();
         if (stream != null) stream.close();
         synchronized (audio) { audio.reset(); }

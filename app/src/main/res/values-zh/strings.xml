@@ -8,7 +8,7 @@
     <string name="pref_category_output">输出</string>
     <string name="pref_category_termux">Termux</string>
     <string name="pref_category_floating_button">悬浮按钮</string>
-    <string name="pref_enable_title">启用 Open Whisper</string><string name="pref_enable_summary">显示悬浮听写按钮并在开机时运行</string><string name="pref_offline_model">离线模型</string><string name="download_model_title">下载模型？</string><string name="download_model_message">听写需要 %1$s。立即下载吗？（%2$d MB）</string><string name="download">下载</string><string name="download_in_progress">模型正在下载</string>
+    <string name="pref_enable_title">启用 Open Whisper</string><string name="pref_enable_summary">显示悬浮听写按钮并在开机时运行</string><string name="pref_offline_model">转写模型</string><string name="download_model_title">下载模型？</string><string name="download_model_message">听写需要 %1$s。立即下载吗？（%2$d MB）</string><string name="download">下载</string><string name="download_in_progress">模型正在下载</string>
     <string name="pref_auto_finish_title">讲话结束后自动完成</string><string name="pref_auto_finish_summary">讲话后静音 1.5 秒即自动发送，从下次录音开始生效。</string>
     <string name="pref_no_input_title">没有文本框获得焦点时</string><string name="pref_termux_path_title">Termux 脚本路径列表</string><string name="pref_termux_path_message">每行一个脚本路径（绝对路径或 ~/ 路径），按按钮从左到右排列。没有文本框获得焦点时使用第一个脚本。脚本通过 Bash 在 Termux 主目录中运行，转写内容作为第一个参数。左右滑动可查看其余按钮。</string>
     <string name="pref_dictionary_title">自定义词典</string><string name="pref_dictionary_message">每行输入一个词或短语，重要内容放在前面。Qwen3-ASR 将其用作拼写提示；Parakeet 会在转录后纠正相似的英文词语和短语。清空列表即可关闭。</string><string name="pref_dictionary_summary">Qwen3-ASR 拼写提示；Parakeet 相似词纠正</string>
@@ -30,4 +30,10 @@
     <string name="dictionary_file_unlink">取消链接</string>
     <string name="dictionary_link_error">此文件提供方无法授予长期访问权限。</string>
     <string name="dictionary_file_change">更换文件</string>
+    <string name="self_hosted_model">自托管（兼容 OpenAI）</string>
+    <string name="self_hosted_url">服务器 API 地址</string>
+    <string name="self_hosted_model_id">服务器模型 ID</string>
+    <string name="self_hosted_invalid">请在设置中填写有效的 HTTP 或 HTTPS 服务器地址和模型 ID。</string>
+    <string name="self_hosted_http_error">转写服务器返回 HTTP %1$d</string>
+    <string name="transcribing_on_server">正在服务器上转写</string>
 </resources>

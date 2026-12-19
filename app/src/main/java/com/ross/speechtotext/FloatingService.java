@@ -474,7 +474,7 @@ public class FloatingService extends Service {
             PowerManager powerManager = getSystemService(PowerManager.class);
             if (powerManager == null || !powerManager.isInteractive()) return;
             OfflineModel model = OfflineModel.selected(this);
-            if (!model.ready(this)) {
+            if (!OfflineModel.selfHosted(this) && !model.ready(this)) {
                 startActivity(new Intent(this, ModelDownloadActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return;

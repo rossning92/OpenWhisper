@@ -9,7 +9,7 @@ public final class ModelDownloadActivity extends Activity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         OfflineModel model = OfflineModel.selected(this);
-        if (model.ready(this)) {
+        if (OfflineModel.selfHosted(this) || model.ready(this)) {
             finish();
             return;
         }

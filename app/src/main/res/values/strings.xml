@@ -10,7 +10,7 @@
     <string name="pref_category_floating_button">Floating button</string>
     <string name="pref_enable_title">Enable Open Whisper</string>
     <string name="pref_enable_summary">Show the floating dictation button and run at startup</string>
-    <string name="pref_offline_model">Offline model</string>
+    <string name="pref_offline_model">Transcription model</string>
     <string name="download_model_title">Download model?</string>
     <string name="download_model_message">%1$s is required for dictation. Download it now? (%2$d MB)</string>
     <string name="download">Download</string>
@@ -53,4 +53,10 @@
     <string name="dictionary_file_unlink">Unlink</string>
     <string name="dictionary_link_error">This provider could not grant ongoing access to the file.</string>
     <string name="dictionary_file_change">Change file</string>
+    <string name="self_hosted_model">Self-hosted (OpenAI-compatible)</string>
+    <string name="self_hosted_url">Server API base URL</string>
+    <string name="self_hosted_model_id">Server model ID</string>
+    <string name="self_hosted_invalid">Enter a valid HTTP or HTTPS server URL and model ID in Settings.</string>
+    <string name="self_hosted_http_error">Transcription server returned HTTP %1$d</string>
+    <string name="transcribing_on_server">Transcribing on server</string>
 </resources>

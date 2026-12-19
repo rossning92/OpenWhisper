@@ -21,6 +21,18 @@
             android:dialogTitle="@string/pref_offline_model"
             android:defaultValue="parakeet" />
 
+        <EditTextPreference
+            android:key="self_hosted_url"
+            android:title="@string/self_hosted_url"
+            android:dialogTitle="@string/self_hosted_url"
+            android:defaultValue="http://127.0.0.1:8000/v1" />
+
+        <EditTextPreference
+            android:key="self_hosted_model"
+            android:title="@string/self_hosted_model_id"
+            android:dialogTitle="@string/self_hosted_model_id"
+            android:defaultValue="Qwen/Qwen3-ASR-1.7B" />
+
         <SwitchPreferenceCompat
             android:key="auto_finish_speech"
             android:title="@string/pref_auto_finish_title"
